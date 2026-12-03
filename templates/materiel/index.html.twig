@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue — GestMat{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-slate-950 text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div class="border-b border-slate-800 pb-5">
+            <h1 class="text-2xl font-bold tracking-tight text-white">Catalogue GestMat</h1>
+            <p class="text-sm text-slate-400 mt-1">{{ materiels|length }} matériel{{ materiels|length > 1 ? 's' : '' }}</p>
+        </div>
+
+        <form method="get" action="{{ path('app_materiel') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-900 border border-slate-800 p-4 rounded-xl">
+            <div class="sm:col-span-6">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ recherche }}"
+                    placeholder="Rechercher..."
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500"
+                >
+            </div>
+            <div class="sm:col-span-4">
+                <select
+                    name="categorie"
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100"
+                >
+                    <option value="" {{ categorieActive is null ? 'selected' : '' }}>Toutes les catégories</option>
+                    {% for categorie in categories %}
+                        <option value="{{ categorie.id }}" {{ categorieActive is not null and categorieActive == categorie.id ? 'selected' : '' }}>
+                            {{ categorie.nom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="sm:col-span-2">
+                <button type="submit" class="w-full rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-4 py-2 cursor-pointer">
+                    Filtrer
+                </button>
+            </div>
+        </form>
+
+        <div class="overflow-x-auto bg-slate-900 border border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+                        <th class="py-3.5 px-4">Réf.</th>
+                        <th class="py-3.5 px-4">Nom</th>
+                        <th class="py-3.5 px-4">Catégorie</th>
+                        <th class="py-3.5 px-4">Description</th>
+                        <th class="py-3.5 px-4">Date d'achat</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80 text-sm">
+                    {% for materiel in materiels %}
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="py-3.5 px-4 font-mono text-xs text-sky-400 whitespace-nowrap">{{ materiel.reference }}</td>
+                            <td class="py-3.5 px-4 font-medium text-white">{{ materiel.nom }}</td>
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                {% if materiel.categorie %}
+                                    <a href="{{ path('app_materiel', { categorie: materiel.categorie.id }) }}" class="text-sky-400 hover:underline">
+                                        {{ materiel.categorie.nom }}
+                                    </a>
+                                {% else %}
+                                    Non classé
+                                {% endif %}
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-300">{{ materiel.description ?? 'Aucune description' }}</td>
+                            <td class="py-3.5 px-4 text-slate-400 whitespace-nowrap">{{ materiel.dateAchat ? materiel.dateAchat|date('d/m/Y') : 'Non renseignée' }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="py-8 px-4 text-center text-slate-400">Aucun matériel trouvé.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

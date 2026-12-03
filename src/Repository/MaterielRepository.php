@@ -6,9 +6,6 @@ use App\Entity\Materiel;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
-/**
- * @extends ServiceEntityRepository<Materiel>
- */
 class MaterielRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -16,28 +13,23 @@ class MaterielRepository extends ServiceEntityRepository
         parent::__construct($registry, Materiel::class);
     }
 
-//    /**
-//     * @return Materiel[] Returns an array of Materiel objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('m')
-//            ->andWhere('m.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('m.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    public function findAvecCategorie(?string $recherche = null, ?int $categorieId = null): array
+    {
+        $qb = $this->createQueryBuilder('m')
+            ->leftJoin('m.categorie', 'c')
+            ->addSelect('c')
+            ->orderBy('m.reference', 'ASC');
 
-//    public function findOneBySomeField($value): ?Materiel
-//    {
-//        return $this->createQueryBuilder('m')
-//            ->andWhere('m.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        if ($recherche !== null && trim($recherche) !== '') {
+            $qb->andWhere('(m.nom LIKE :recherche OR m.reference LIKE :recherche OR m.description LIKE :recherche OR c.nom LIKE :recherche)')
+                ->setParameter('recherche', '%' . trim($recherche) . '%');
+        }
+
+        if ($categorieId !== null && $categorieId > 0) {
+            $qb->andWhere('c.id = :categorieId')
+                ->setParameter('categorieId', $categorieId);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }
