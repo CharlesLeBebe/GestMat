@@ -13,21 +13,19 @@ class MaterielRepository extends ServiceEntityRepository
         parent::__construct($registry, Materiel::class);
     }
 
-    public function findAvecCategorie(?string $recherche = null, ?int $categorieId = null): array
+    /**
+     * @return Materiel[]
+     */
+    public function findAvecCategorie(?string $recherche = null): array
     {
         $qb = $this->createQueryBuilder('m')
             ->leftJoin('m.categorie', 'c')
             ->addSelect('c')
-            ->orderBy('m.reference', 'ASC');
+            ->orderBy('m.nom', 'ASC');
 
         if ($recherche !== null && trim($recherche) !== '') {
-            $qb->andWhere('(m.nom LIKE :recherche OR m.reference LIKE :recherche OR m.description LIKE :recherche OR c.nom LIKE :recherche)')
+            $qb->andWhere('m.nom LIKE :recherche')
                 ->setParameter('recherche', '%' . trim($recherche) . '%');
-        }
-
-        if ($categorieId !== null && $categorieId > 0) {
-            $qb->andWhere('c.id = :categorieId')
-                ->setParameter('categorieId', $categorieId);
         }
 
         return $qb->getQuery()->getResult();
