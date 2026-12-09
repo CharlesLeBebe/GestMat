@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter une catégorie — GestMat{% endblock %}
+
+{% block body %}
+<div class="my-4">
+    <h1 class="mb-4">Ajouter une catégorie</h1>
+    {{ include('categorie/_form.html.twig', { button_label: 'Ajouter' }) }}
+</div>
+{% endblock %}

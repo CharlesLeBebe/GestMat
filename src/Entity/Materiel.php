@@ -5,8 +5,11 @@ namespace App\Entity;
 use App\Repository\MaterielRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: MaterielRepository::class)]
+#[UniqueEntity(fields: ['reference'], message: 'Cette référence est déjà utilisée.')]
 class Materiel
 {
     #[ORM\Id]
@@ -15,19 +18,36 @@ class Materiel
     private ?int $id = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'Le nom du matériel est obligatoire.')]
+    #[Assert\Length(
+        min: 2,
+        max: 100,
+        minMessage: 'Le nom doit contenir au moins {{ limit }} caractères.',
+        maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.'
+    )]
     private ?string $nom = null;
 
-    #[ORM\Column(length: 8, unique:true)]
+    #[ORM\Column(length: 8, unique: true)]
+    #[Assert\NotBlank(message: 'La référence est obligatoire.')]
+    #[Assert\Regex(
+        pattern: '/^MAT-\d{4}$/',
+        message: 'La référence doit respecter le format MAT-0000.'
+    )]
     private ?string $reference = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    #[Assert\LessThanOrEqual(
+        value: 'today',
+        message: "La date d'achat ne peut pas être dans le futur."
+    )]
     private ?\DateTimeImmutable $dateAchat = null;
 
     #[ORM\ManyToOne(inversedBy: 'materiels')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'La catégorie est obligatoire.')]
     private ?Categorie $categorie = null;
 
     public function getId(): ?int

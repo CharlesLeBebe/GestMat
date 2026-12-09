@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ categorie.nom }} — GestMat{% endblock %}
+
+{% block body %}
+<div class="my-4">
+    <h1 class="mb-4">Modifier {{ categorie.nom }}</h1>
+    {{ include('categorie/_form.html.twig', { button_label: 'Modifier' }) }}
+    <div class="mt-3">
+        {{ include('categorie/_delete_form.html.twig') }}
+    </div>
+</div>
+{% endblock %}

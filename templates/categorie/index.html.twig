@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catégories — GestMat{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Catégories</h1>
+        <p class="text-white-50 mb-0">
+            {{ categories|length }} catégorie{{ categories|length > 1 ? 's' : '' }}
+        </p>
+    </div>
+    <a href="{{ path('app_categorie_new') }}" class="btn btn-primary">
+        Ajouter une catégorie
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-dark table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for categorie in categories %}
+                <tr>
+                    <td class="font-monospace">{{ categorie.id }}</td>
+                    <td>
+                        <a href="{{ path('app_categorie_show', { id: categorie.id }) }}" class="link-info text-decoration-none">
+                            {{ categorie.nom }}
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2">
+                            <a href="{{ path('app_categorie_show', { id: categorie.id }) }}" class="btn btn-outline-light btn-sm">
+                                Voir
+                            </a>
+                            <a href="{{ path('app_categorie_edit', { id: categorie.id }) }}" class="btn btn-outline-light btn-sm">
+                                Modifier
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3" class="text-center text-white-50 py-4">Aucune catégorie trouvée.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
