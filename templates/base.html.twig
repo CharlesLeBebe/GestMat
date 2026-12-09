@@ -18,6 +18,14 @@
                 <a class="nav-link text-white" href="{{ path('app_materiel') }}">Matériel</a>
                 <a class="nav-link text-white" href="{{ path('app_categorie_index') }}">Catégories</a>
             </div>
+            <div class="navbar-nav ms-auto align-items-center">
+                {% if app.user %}
+                    <span class="navbar-text text-white me-3">{{ app.user.userIdentifier }}</span>
+                    <a class="nav-link text-white" href="{{ path('app_logout') }}">Déconnexion</a>
+                {% else %}
+                    <a class="nav-link text-white" href="{{ path('app_login') }}">Connexion</a>
+                {% endif %}
+            </div>
         </div>
     </nav>
 
