@@ -16,6 +16,7 @@ class AppFixtures extends Fixture
             'Calculatrices',
             'Outillage de jardin',
             'Matériel prof',
+            'Papeterie'
         ];
 
         $categories = [];
@@ -38,6 +39,7 @@ class AppFixtures extends Fixture
             ['Règle en bois de hêtre 100 cm', 'MAT-0009', 'Grande règle rigide en bois massif utilisée pour frapper les élèves dissipés', new \DateTimeImmutable('2022-10-10'), 3],
             ['Lot de copies de CEJM', 'MAT-0010', 'Ramettes de sujets et corrigés de CEJM conçues pour faire plonger les élèves en dépression', new \DateTimeImmutable('2024-11-15'), 3],
             ['Transat de salle des profs', 'MAT-0011', 'Chaise longue inclinable installée en salle des profs pour s’allonger discrètement tout en faisant croire aux élèves qu’on part faire des photocopies', new \DateTimeImmutable('2024-02-07'), 3],
+            ['Portfolio imprimé de Robin – Édition limitée', 'MAT-0012', 'Support regroupant les compétences, expériences et réalisations de Robin. Apperçu : https://robinpruvot.fr/', new \DateTimeImmutable('2026-12-09'), 4],
         ];
 
         foreach ($materielsData as [$nom, $reference, $description, $dateAchat, $catIndex]) {
