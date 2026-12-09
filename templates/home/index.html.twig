@@ -1,10 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Accueil - GestMat{% endblock %}
+{% block title %}Accueil — GestMat{% endblock %}
 
 {% block body %}
 <div class="container my-4">
-    <h1>Prêt de matériel</h1>
-    <p>Bienvenue sur l'application GestMat</p>
+    <h1>GestMat</h1>
+    <p>
+        Nombre total de matériels : <strong>{{ totalMateriels }}</strong>
+    </p>
+    <a href="{{ path('app_materiel') }}" class="btn btn-primary">Voir le catalogue</a>
 </div>
 {% endblock %}
