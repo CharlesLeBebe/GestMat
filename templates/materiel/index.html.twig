@@ -3,64 +3,69 @@
 {% block title %}Catalogue — GestMat{% endblock %}
 
 {% block body %}
-<div class="min-h-screen bg-slate-950 text-slate-100 py-8 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-5xl mx-auto space-y-6">
-        <div class="border-b border-slate-800 pb-5">
-            <h1 class="text-2xl font-bold tracking-tight text-white">Catalogue</h1>
-            <p class="text-sm text-slate-400 mt-1">
-                {{ materiels|length }} résultat{{ materiels|length > 1 ? 's' : '' }}
-            </p>
-        </div>
-
-        <form method="get" action="{{ path('app_materiel') }}" class="flex gap-3 bg-slate-900 border border-slate-800 p-4 rounded-xl">
-            <input
-                type="text"
-                name="q"
-                value="{{ recherche }}"
-                placeholder="Rechercher par nom..."
-                class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500"
-            >
-            <button type="submit" class="rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-4 py-2 cursor-pointer">
-                Rechercher
-            </button>
-        </form>
-
-        <div class="overflow-x-auto bg-slate-900 border border-slate-800 rounded-xl">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
-                        <th class="py-3.5 px-4">Référence</th>
-                        <th class="py-3.5 px-4">Nom</th>
-                        <th class="py-3.5 px-4">Catégorie</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-800/80 text-sm">
-                    {% for materiel in materiels %}
-                        <tr class="hover:bg-slate-800/40">
-                            <td class="py-3.5 px-4 font-mono text-xs text-sky-400 whitespace-nowrap">{{ materiel.reference }}</td>
-                            <td class="py-3.5 px-4 font-medium">
-                                <a href="{{ path('app_materiel_detail', { id: materiel.id }) }}" class="text-white hover:text-sky-400 hover:underline">
-                                    {{ materiel.nom }}
-                                </a>
-                            </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                {% if materiel.categorie %}
-                                    <a href="{{ path('app_materiel_categorie', { id: materiel.categorie.id }) }}" class="text-sky-400 hover:underline">
-                                        {{ materiel.categorie.nom }}
-                                    </a>
-                                {% else %}
-                                    Non classé
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% else %}
-                        <tr>
-                            <td colspan="3" class="py-8 px-4 text-center text-slate-400">Aucun matériel trouvé.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+<div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Catalogue</h1>
+        <p class="text-white-50 mb-0">
+            {{ materiels|length }} résultat{{ materiels|length > 1 ? 's' : '' }}
+        </p>
     </div>
+    <a href="{{ path('app_materiel_new') }}" class="btn btn-primary">
+        Ajouter un matériel
+    </a>
+</div>
+
+<form method="get" action="{{ path('app_materiel') }}" class="row g-2 mb-4">
+    <div class="col">
+        <input
+            type="text"
+            name="q"
+            value="{{ recherche }}"
+            placeholder="Rechercher par nom..."
+            class="form-control"
+        >
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">
+            Rechercher
+        </button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-dark table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Référence</th>
+                <th>Nom</th>
+                <th>Catégorie</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for materiel in materiels %}
+                <tr>
+                    <td class="font-monospace">{{ materiel.reference }}</td>
+                    <td>
+                        <a href="{{ path('app_materiel_detail', { id: materiel.id }) }}" class="link-info text-decoration-none">
+                            {{ materiel.nom }}
+                        </a>
+                    </td>
+                    <td>
+                        {% if materiel.categorie %}
+                            <a href="{{ path('app_materiel_categorie', { id: materiel.categorie.id }) }}" class="link-info text-decoration-none">
+                                {{ materiel.categorie.nom }}
+                            </a>
+                        {% else %}
+                            Non classé
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3" class="text-center text-white-50 py-4">Aucun matériel trouvé.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 {% endblock %}
