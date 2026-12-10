@@ -4,6 +4,7 @@ namespace App\DataFixtures;
 
 use App\Entity\Categorie;
 use App\Entity\Materiel;
+use App\Entity\Pret;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -48,6 +49,7 @@ class AppFixtures extends Fixture
             ['Portfolio imprimé de Robin – Édition limitée', 'MAT-0012', 'Support regroupant les compétences, expériences et réalisations de Robin. Apperçu : https://robinpruvot.fr/', new \DateTimeImmutable('2026-12-09'), 4],
         ];
 
+        $materiels = [];
         foreach ($materielsData as [$nom, $reference, $description, $dateAchat, $catIndex]) {
             $materiel = new Materiel();
             $materiel->setNom($nom);
@@ -56,6 +58,7 @@ class AppFixtures extends Fixture
             $materiel->setDateAchat($dateAchat);
             $materiel->setCategorie($categories[$catIndex]);
             $manager->persist($materiel);
+            $materiels[] = $materiel;
         }
 
         $usersData = [
@@ -65,13 +68,42 @@ class AppFixtures extends Fixture
             ['eleve2@gestmat.fr', []],
         ];
 
+        $users = [];
         foreach ($usersData as [$email, $roles]) {
             $user = new User();
             $user->setEmail($email);
             $user->setRoles($roles);
             $user->setPassword($this->passwordHasher->hashPassword($user, 'motdepasse'));
             $manager->persist($user);
+            $users[$email] = $user;
         }
+
+        // 1. Prêt en cours pour eleve@gestmat.fr -> MAT-0002 apparaît "Emprunté"
+        $pret1 = new Pret();
+        $pret1->setMateriel($materiels[1]);
+        $pret1->setEmprunteur($users['eleve@gestmat.fr']);
+        $pret1->setDateDebut(new \DateTimeImmutable('-2 days'));
+        $pret1->setDateRetourPrevue(new \DateTimeImmutable('+7 days'));
+        $pret1->setDateRetour(null);
+        $manager->persist($pret1);
+
+        // 2. Prêt clôturé pour eleve@gestmat.fr -> MAT-0003 reste "Disponible"
+        $pret2 = new Pret();
+        $pret2->setMateriel($materiels[2]);
+        $pret2->setEmprunteur($users['eleve@gestmat.fr']);
+        $pret2->setDateDebut(new \DateTimeImmutable('-15 days'));
+        $pret2->setDateRetourPrevue(new \DateTimeImmutable('-5 days'));
+        $pret2->setDateRetour(new \DateTimeImmutable('-6 days'));
+        $manager->persist($pret2);
+
+        // 3. Prêt en cours pour eleve2@gestmat.fr -> MAT-0004 apparaît "Emprunté"
+        $pret3 = new Pret();
+        $pret3->setMateriel($materiels[3]);
+        $pret3->setEmprunteur($users['eleve2@gestmat.fr']);
+        $pret3->setDateDebut(new \DateTimeImmutable('-1 day'));
+        $pret3->setDateRetourPrevue(new \DateTimeImmutable('+5 days'));
+        $pret3->setDateRetour(null);
+        $manager->persist($pret3);
 
         $manager->flush();
     }

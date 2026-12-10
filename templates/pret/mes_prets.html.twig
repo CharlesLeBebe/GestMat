@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes prêts — GestMat{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Mes prêts</h1>
+        <p class="text-white-50 mb-0">
+            {{ prets|length }} prêt{{ prets|length > 1 ? 's' : '' }}
+        </p>
+    </div>
+    <a href="{{ path('app_materiel') }}" class="btn btn-outline-light">
+        Retour au catalogue
+    </a>
+</div>
+
+<div class="card bg-body-tertiary border-secondary">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Matériel</th>
+                        <th>Référence</th>
+                        <th>Date de début</th>
+                        <th>Retour prévu</th>
+                        <th>Date de retour</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pret in prets %}
+                        <tr>
+                            <td>
+                                {% if pret.materiel %}
+                                    <a href="{{ path('app_materiel_detail', { id: pret.materiel.id }) }}" class="link-info text-decoration-none">
+                                        {{ pret.materiel.nom }}
+                                    </a>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td class="font-monospace">
+                                {{ pret.materiel ? pret.materiel.reference : '—' }}
+                            </td>
+                            <td>{{ pret.dateDebut ? pret.dateDebut|date('d/m/Y') : '—' }}</td>
+                            <td>{{ pret.dateRetourPrevue ? pret.dateRetourPrevue|date('d/m/Y') : '—' }}</td>
+                            <td>{{ pret.dateRetour ? pret.dateRetour|date('d/m/Y') : '—' }}</td>
+                            <td>
+                                {% if pret.dateRetour is null %}
+                                    <span class="badge bg-warning text-dark">En cours</span>
+                                {% else %}
+                                    <span class="badge bg-success">Rendu</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-white-50 py-4">
+                                Vous n'avez aucun prêt enregistré.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

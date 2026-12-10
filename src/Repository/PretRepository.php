@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Pret;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -16,28 +17,19 @@ class PretRepository extends ServiceEntityRepository
         parent::__construct($registry, Pret::class);
     }
 
-//    /**
-//     * @return Pret[] Returns an array of Pret objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('p.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Pret
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * @return Pret[]
+     */
+    public function findByEmprunteur(User $user): array
+    {
+        return $this->createQueryBuilder('p')
+            ->addSelect('m')
+            ->join('p.materiel', 'm')
+            ->andWhere('p.emprunteur = :user')
+            ->setParameter('user', $user)
+            ->orderBy('p.dateDebut', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }
