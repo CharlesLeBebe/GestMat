@@ -12,6 +12,19 @@ Application Symfony qui recense le matériel et enregistre les prêts et les ret
 * **Espace personnel « Mes prêts »** : réservé aux utilisateurs connectés, affichant leurs prêts en cours et passés.
 * **Gestion des catégories** : administration des catégories de matériel.
 
+## Comptes de démonstration
+
+Tous les comptes de fixtures utilisent le mot de passe : `motdepasse`
+
+| Rôle | Adresse e-mail | Droits et accès |
+| :--- | :--- | :--- |
+| Administrateur | `admin@gestmat.fr` | Accès complet, gestion des catégories et droits de gestionnaire par héritage |
+| Gestionnaire | `gestion@gestmat.fr` | Ajout, modification et suppression du matériel, création des prêts et enregistrement des retours |
+| Élève | `eleve@gestmat.fr` | Consultation du catalogue et accès à la page Mes prêts |
+| Élève | `eleve2@gestmat.fr` | Consultation du catalogue et accès à la page Mes prêts |
+
+La hiérarchie des rôles de Symfony est configurée pour que le rôle administrateur hérite automatiquement des droits du rôle gestionnaire.
+
 ## Comment ai-je géré le projet
 Le développement a été structuré en six étapes progressives, chacune validée par des commits réguliers sur Git afin de garder un historique. L'application a ainsi été bâtie couche par couche : mise en place technique, modèle de données, catalogue public, administration, gestion des droits et enfin cycle complet des prêts.
 ## Partie 1 — Mise en place
