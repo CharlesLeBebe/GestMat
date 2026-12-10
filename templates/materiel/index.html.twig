@@ -10,9 +10,11 @@
             {{ materiels|length }} résultat{{ materiels|length > 1 ? 's' : '' }}
         </p>
     </div>
-    <a href="{{ path('app_materiel_new') }}" class="btn btn-primary">
-        Ajouter un matériel
-    </a>
+    {% if is_granted('ROLE_GESTIONNAIRE') %}
+        <a href="{{ path('app_materiel_new') }}" class="btn btn-primary">
+            Ajouter un matériel
+        </a>
+    {% endif %}
 </div>
 
 <form method="get" action="{{ path('app_materiel') }}" class="row g-2 mb-4">
