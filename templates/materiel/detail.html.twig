@@ -3,11 +3,16 @@
 {% block title %}{{ materiel.nom }} — GestMat{% endblock %}
 
 {% block body %}
-<div class="card bg-body-tertiary border-secondary">
+<div class="card bg-body-tertiary border-secondary mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h1 class="h3 mb-0">{{ materiel.nom }}</h1>
         {% if is_granted('ROLE_GESTIONNAIRE') %}
             <div class="d-flex gap-2">
+                {% if materiel.estDisponible() %}
+                    <a href="{{ path('app_materiel_preter', { id: materiel.id }) }}" class="btn btn-success btn-sm">
+                        Prêter
+                    </a>
+                {% endif %}
                 <a href="{{ path('app_materiel_edit', { id: materiel.id }) }}" class="btn btn-outline-light btn-sm">
                     Modifier
                 </a>
@@ -23,6 +28,15 @@
 
     <div class="card-body">
         <dl class="row mb-0">
+            <dt class="col-sm-3 text-white-50">Disponibilité</dt>
+            <dd class="col-sm-9">
+                {% if materiel.estDisponible() %}
+                    <span class="badge bg-success">Disponible</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">Emprunté</span>
+                {% endif %}
+            </dd>
+
             <dt class="col-sm-3 text-white-50">Référence</dt>
             <dd class="col-sm-9 font-monospace">{{ materiel.reference }}</dd>
 
@@ -51,6 +65,65 @@
 
     <div class="card-footer">
         <a href="{{ path('app_materiel') }}" class="btn btn-link link-info px-0">Retour au catalogue</a>
+    </div>
+</div>
+
+<div class="card bg-body-tertiary border-secondary">
+    <div class="card-header">
+        <h2 class="h5 mb-0">Historique des prêts</h2>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Emprunteur</th>
+                        <th>Date de début</th>
+                        <th>Retour prévu</th>
+                        <th>Date de retour</th>
+                        {% if is_granted('ROLE_GESTIONNAIRE') %}
+                            <th>Action</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pret in materiel.prets %}
+                        <tr>
+                            <td>{{ pret.emprunteur ? pret.emprunteur.email : '—' }}</td>
+                            <td>{{ pret.dateDebut ? pret.dateDebut|date('d/m/Y') : '—' }}</td>
+                            <td>{{ pret.dateRetourPrevue ? pret.dateRetourPrevue|date('d/m/Y') : '—' }}</td>
+                            <td>
+                                {% if pret.dateRetour %}
+                                    {{ pret.dateRetour|date('d/m/Y') }}
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">En cours</span>
+                                {% endif %}
+                            </td>
+                            {% if is_granted('ROLE_GESTIONNAIRE') %}
+                                <td>
+                                    {% if pret.dateRetour is null %}
+                                        <form method="post" action="{{ path('app_materiel_retour', { id: materiel.id, pretId: pret.id }) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('retour' ~ pret.id) }}">
+                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                Enregistrer le retour
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-white-50">Clôturé</span>
+                                    {% endif %}
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="{{ is_granted('ROLE_GESTIONNAIRE') ? 5 : 4 }}" class="text-center text-white-50 py-4">
+                                Aucun prêt enregistré pour ce matériel.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}

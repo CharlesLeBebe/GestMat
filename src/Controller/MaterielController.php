@@ -8,6 +8,7 @@ use App\Form\MaterielType;
 use App\Form\PretType;
 use App\Repository\CategorieRepository;
 use App\Repository\MaterielRepository;
+use App\Repository\PretRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -121,6 +122,40 @@ final class MaterielController extends AbstractController
         return $this->render('materiel/preter.html.twig', [
             'materiel' => $materiel,
             'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}/retour/{pretId}', name: 'app_materiel_retour', requirements: ['id' => '\d+', 'pretId' => '\d+'], methods: ['POST'])]
+    #[IsGranted('ROLE_GESTIONNAIRE')]
+    public function retour(
+        int $id,
+        int $pretId,
+        MaterielRepository $materielRepository,
+        PretRepository $pretRepository,
+        EntityManagerInterface $entityManager,
+        Request $request
+    ): Response {
+        $materiel = $materielRepository->find($id);
+        if (!$materiel) {
+            throw $this->createNotFoundException();
+        }
+
+        $pret = $pretRepository->find($pretId);
+        if (!$pret || $pret->getMateriel()?->getId() !== $materiel->getId()) {
+            throw $this->createNotFoundException();
+        }
+
+        if ($this->isCsrfTokenValid('retour' . $pret->getId(), $request->request->getString('_token'))) {
+            if ($pret->getDateRetour() === null) {
+                $pret->setDateRetour(new \DateTimeImmutable('today'));
+                $entityManager->flush();
+
+                $this->addFlash('success', 'Le retour du matériel a bien été enregistré.');
+            }
+        }
+
+        return $this->redirectToRoute('app_materiel_detail', [
+            'id' => $materiel->getId(),
         ]);
     }
 
