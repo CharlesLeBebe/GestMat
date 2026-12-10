@@ -3,7 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\Materiel;
+use App\Entity\Pret;
 use App\Form\MaterielType;
+use App\Form\PretType;
 use App\Repository\CategorieRepository;
 use App\Repository\MaterielRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -74,6 +76,51 @@ final class MaterielController extends AbstractController
 
         return $this->render('materiel/detail.html.twig', [
             'materiel' => $materiel,
+        ]);
+    }
+
+    #[Route('/{id}/preter', name: 'app_materiel_preter', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_GESTIONNAIRE')]
+    public function preter(
+        int $id,
+        MaterielRepository $materielRepository,
+        Request $request,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $materiel = $materielRepository->find($id);
+        if (!$materiel) {
+            throw $this->createNotFoundException();
+        }
+
+        if (!$materiel->estDisponible()) {
+            $this->addFlash('danger', 'Ce matériel est déjà emprunté et ne peut pas être prêté.');
+
+            return $this->redirectToRoute('app_materiel_detail', [
+                'id' => $materiel->getId(),
+            ]);
+        }
+
+        $pret = new Pret();
+        $pret->setMateriel($materiel);
+        $pret->setDateDebut(new \DateTimeImmutable('today'));
+
+        $form = $this->createForm(PretType::class, $pret);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($pret);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Le prêt a bien été enregistré.');
+
+            return $this->redirectToRoute('app_materiel_detail', [
+                'id' => $materiel->getId(),
+            ]);
+        }
+
+        return $this->render('materiel/preter.html.twig', [
+            'materiel' => $materiel,
+            'form' => $form,
         ]);
     }
 

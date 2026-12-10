@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\PretRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PretRepository::class)]
 class Pret
@@ -16,19 +17,27 @@ class Pret
 
     #[ORM\ManyToOne(inversedBy: 'prets')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull]
     private ?Materiel $materiel = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: "L'emprunteur est obligatoire.")]
     private ?User $emprunteur = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull]
     private ?\DateTimeImmutable $dateDebut = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull(message: 'La date de retour prévue est obligatoire.')]
+    #[Assert\GreaterThan(
+        propertyPath: 'dateDebut',
+        message: 'La date de retour prévue doit être postérieure à la date de début.'
+    )]
     private ?\DateTimeImmutable $dateRetourPrevue = null;
 
-    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $dateRetour = null;
 
     public function getId(): ?int
@@ -89,7 +98,7 @@ class Pret
         return $this->dateRetour;
     }
 
-    public function setDateRetour(\DateTimeImmutable $dateRetour): static
+    public function setDateRetour(?\DateTimeImmutable $dateRetour): static
     {
         $this->dateRetour = $dateRetour;
 

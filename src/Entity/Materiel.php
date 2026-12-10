@@ -157,4 +157,15 @@ class Materiel
 
         return $this;
     }
+
+    public function estDisponible(): bool
+    {
+        foreach ($this->prets as $pret) {
+            if ($pret->getDateRetour() === null) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
