@@ -73,3 +73,11 @@ Le développement a été structuré en six étapes progressives, chacune valid�
 * Création de la page de prêt réservée aux gestionnaires avec blocage si le matériel est déjà emprunté
 * Affichage de l'historique des prêts sur la fiche détail et enregistrement des retours avec protection CSRF
 * Création de la page Mes prêts pour l'utilisateur connecté et ajout des jeux de test dans les fixtures
+
+
+## Difficultés rencontrées
+
+- **Mise en place du projet** : La configuration initiale est une étape qui me prend toujours un peu de temps avant de lancer le développement.
+- **Styles et Bootstrap en cours de route** : j'ai mis en place Bootstrap au début, puis j'ai oublié comment il fonctionnait et j'ai ajouté des règles ou classes CSS qui ne collaient pas avec bootstrap.
+- **Création et liaison des relations** : bien relier les entités entre elles et vérifier que les associations fonctionnent dans les deux était la **principale** difficulté pendant mon projet. 
+- **Formulaire partagé entre ajout et modification** : réutiliser le même formulaire pour créer et modifier tout en gardant un comportement propre selon le cas.
