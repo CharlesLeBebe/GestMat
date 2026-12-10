@@ -11,3 +11,52 @@ Application Symfony qui recense le matériel et enregistre les prêts et les ret
   * Enregistrement du retour d'un matériel avec protection CSRF, mise à jour de `dateRetour` et remise automatique du statut à disponible.
 * **Espace personnel « Mes prêts »** : réservé aux utilisateurs connectés, affichant leurs prêts en cours et passés.
 * **Gestion des catégories** : administration des catégories de matériel.
+
+## Comment ai-je géré le projet
+Le développement a été structuré en six étapes progressives, chacune validée par des commits réguliers sur Git afin de garder un historique. L'application a ainsi été bâtie couche par couche : mise en place technique, modèle de données, catalogue public, administration, gestion des droits et enfin cycle complet des prêts.
+## Partie 1 — Mise en place
+
+* Configuration de Git et création du projet Symfony
+* Configuration et création de la base de données
+* Création de la page d'accueil et du gabarit de base avec Bootstrap
+* Ajout de la barre de navigation et du pied de page avec l'année en cours
+* Activation du thème Bootstrap pour les formulaires et passage de l'application en français
+
+## Partie 2 — Modèle de données
+
+* Création des entités Catégorie et Matériel avec leurs relations
+* Définition des propriétés et contraintes de format
+* Installation des fixtures pour générer plusieurs catégories et matériels de test
+* Chargement des données initiales en base
+
+## Partie 3 — Catalogue
+
+* Regroupement des pages publiques du matériel dans un contrôleur dédié
+* Affichage du nombre total de matériels sur la page d'accueil
+* Création du catalogue trié par nom avec optimisation des requêtes SQL
+* Ajout de la recherche par nom sécurisée contre les injections SQL et affichage du nombre de résultats
+* Création de la fiche détail (gestion des champs vides et erreur 404) et du filtrage par catégorie
+
+## Partie 4 — Gestion du matériel
+
+* Création du formulaire d'ajout et de modification avec libellés en français
+* Développement des actions d'ajout, de modification et de suppression sécurisées par jeton CSRF
+* Factorisation du formulaire et ajout des messages flash de confirmation
+* Mise en place des règles de validation sur les champs
+* Génération et traduction en français de la gestion complète des catégories
+
+## Partie 5 — Sécurité
+
+* Création de l'entité Utilisateur avec connexion par adresse e-mail
+* Ajout des comptes de test (administrateur, gestionnaire, élèves) dans les fixtures
+* Mise en place de la connexion et de la déconnexion avec affichage dynamique dans le menu
+* Configuration de l'héritage des droits entre administrateur et gestionnaire
+* Protection des routes sensibles côté serveur et masquage des boutons selon les droits
+
+## Partie 6 — Prêts
+
+* Création de l'entité Prêt reliant un matériel et un emprunteur
+* Gestion de la disponibilité du matériel et affichage des badges Disponible ou Emprunté dans le catalogue
+* Création de la page de prêt réservée aux gestionnaires avec blocage si le matériel est déjà emprunté
+* Affichage de l'historique des prêts sur la fiche détail et enregistrement des retours avec protection CSRF
+* Création de la page Mes prêts pour l'utilisateur connecté et ajout des jeux de test dans les fixtures
